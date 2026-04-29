@@ -917,7 +917,7 @@ const FINDER_QUESTIONS = [
 // ══ FINDER ENGINE ════════════════════════════════════════════════
 
 // Build the result set from answers
-function computeFinderResults(answers) {
+window.computeFinderResults = function computeFinderResults(answers) {
   const results = new Map(); // licence name → result object
 
   const add = (licence, cat, level, reason, note) => {
@@ -1160,7 +1160,7 @@ let _fAnswers = {};
 let _fStep = 0;
 let _fActiveQ = null;
 
-function getActiveQuestions() {
+window.getActiveQuestions = function getActiveQuestions() {
   return FINDER_QUESTIONS.filter(q => !q.when || q.when(_fAnswers));
 }
 
@@ -1170,7 +1170,7 @@ function initFinder() {
   renderFinderStep();
 }
 
-function renderFinderStep() {
+window.renderFinderStep = function renderFinderStep() {
   const questions = getActiveQuestions();
   const el = document.getElementById('finder-flow');
   if (!el) return;
@@ -1321,7 +1321,7 @@ function goToFinderStep(step) {
   renderFinderStep();
 }
 
-function renderFinderResults() {
+window.renderFinderResults = function renderFinderResults() {
   const results = computeFinderResults(_fAnswers);
   const sp = STATE_PROCEDURES[_fAnswers.state] || {};
 
@@ -1378,15 +1378,17 @@ function renderFinderResults() {
   return html;
 }
 
-function buildFinder() { initFinder(); }
-function runFinder() { advanceFinder(); }
-function clearFinder() { initFinder(); }
+window.buildFinder = function buildFinder() { initFinder(); }
+window.runFinder = function runFinder() { advanceFinder(); }
+window.clearFinder = function clearFinder() { initFinder(); }
 
 function applyFromFinder(cat, type) {
   showPage('apply');
   setTimeout(() => {
-    document.getElementById('licCat').value = cat; onCatChange();
-    setTimeout(() => { document.getElementById('licType').value = type; onTypeChange(); }, 60);
+    const catEl = document.getElementById('licCat');
+    const typeEl = document.getElementById('licType');
+    if(catEl){ catEl.value = cat; onCatChange(); }
+    setTimeout(() => { if(typeEl){ typeEl.value = type; onTypeChange(); } }, 60);
   }, 60);
 }
 
@@ -1436,7 +1438,7 @@ function toggleNav(){
 }
 
 // ══ HOME CAT GRID ═════════════════════════════════════════════════
-function buildHomeCatGrid(){
+window.buildHomeCatGrid = function buildHomeCatGrid(){
   const g=document.getElementById('home-cat-grid');
   if(!g)return;
   g.innerHTML=Object.entries(LICENCE_DATA).map(([cat,types])=>`
@@ -1447,7 +1449,7 @@ function buildHomeCatGrid(){
 }
 
 // ══ GUIDANCE ACCORDION ════════════════════════════════════════════
-function buildGuidance(){
+window.buildGuidance = function buildGuidance(){
   const el=document.getElementById('guidance-accordion');
   el.innerHTML=GUIDANCE_ITEMS.map((item,i)=>`
     <div class="accordion-item${item.open?' open':''}">
@@ -1525,13 +1527,13 @@ function onTypeChange(){
 }
 
 // ══ VALIDATION ════════════════════════════════════════════════════
-function clearErrors(){
+window.clearErrors = function clearErrors(){
   document.querySelectorAll('.has-error').forEach(e=>e.classList.remove('has-error'));
   document.querySelectorAll('.error-msg').forEach(e=>e.remove());
   document.getElementById('err-summary').style.display='none';
   document.getElementById('err-list').innerHTML='';
 }
-function addErr(fgId,msg,fieldId){
+window.addErr = function addErr(fgId,msg,fieldId){
   const fg=document.getElementById(fgId);if(!fg)return;
   fg.classList.add('has-error');
   const e=document.createElement('div');e.className='error-msg';e.textContent=msg;
@@ -1595,19 +1597,19 @@ const APP_STEPS = [
 let _draft = {};
 let _curStep = null;
 
-function loadDraft() {
+window.loadDraft = function loadDraft() {
   try { _draft = JSON.parse(localStorage.getItem(APP_DRAFT_KEY) || '{}'); } catch { _draft = {}; }
 }
 function saveDraft() {
   try { localStorage.setItem(APP_DRAFT_KEY, JSON.stringify(_draft)); } catch {}
 }
-function clearDraft() {
+window.clearDraft = function clearDraft() {
   _draft = {};
   try { localStorage.removeItem(APP_DRAFT_KEY); } catch {}
 }
 
 // ── Step status ───────────────────────────────────────────────────
-function stepStatus(step) {
+window.stepStatus = function stepStatus(step) {
   const vals = _draft;
   const hasSome = step.fields.some(f => vals[f] && String(vals[f]).trim());
   const hasAll = step.required.every(f => {
@@ -1631,7 +1633,7 @@ function stepStatus(step) {
   return 'todo';
 }
 
-function allStepsDone() {
+window.allStepsDone = function allStepsDone() {
   return APP_STEPS.every(s => stepStatus(s) === 'done');
 }
 
@@ -1771,7 +1773,7 @@ function openStep(stepId) {
   attachAutoSave(step);
 }
 
-function renderStepFields(step) {
+window.renderStepFields = function renderStepFields(step) {
   const d = _draft;
   let html = '';
 
@@ -1952,7 +1954,7 @@ function renderStepFields(step) {
 }
 
 // ── Field helpers ──────────────────────────────────────────────────
-function field(id, label, req, hint, type, val, cls='') {
+window.field = function field(id, label, req, hint, type, val, cls='') {
   return `<div class="form-group" id="fg-${id}">
     <label class="label" for="${id}">${esc(label)}${req?' <span style="color:var(--red)">*</span>':''}</label>
     ${hint?`<div class="hint-text">${esc(hint)}</div>`:''}
@@ -1960,7 +1962,7 @@ function field(id, label, req, hint, type, val, cls='') {
       oninput="autoSaveField('${id}')">
   </div>`;
 }
-function fieldTextarea(id, label, req, hint, val, rows=4) {
+window.fieldTextarea = function fieldTextarea(id, label, req, hint, val, rows=4) {
   return `<div class="form-group" id="fg-${id}">
     <label class="label" for="${id}">${esc(label)}${req?' <span style="color:var(--red)">*</span>':''}</label>
     ${hint?`<div class="hint-text">${esc(hint)}</div>`:''}
@@ -1968,7 +1970,7 @@ function fieldTextarea(id, label, req, hint, val, rows=4) {
       oninput="autoSaveField('${id}')">${esc(val)}</textarea>
   </div>`;
 }
-function fieldTextareaCharCount(id, label, req, hint, val, rows, minLen) {
+window.fieldTextareaCharCount = function fieldTextareaCharCount(id, label, req, hint, val, rows, minLen) {
   const len = val ? val.length : 0;
   return `<div class="form-group" id="fg-${id}">
     <label class="label" for="${id}">${esc(label)}${req?' <span style="color:var(--red)">*</span>':''}</label>
@@ -1980,7 +1982,7 @@ function fieldTextareaCharCount(id, label, req, hint, val, rows, minLen) {
     </div>
   </div>`;
 }
-function fieldSelect(id, label, req, opts, val, hint, extraAttrs='') {
+window.fieldSelect = function fieldSelect(id, label, req, opts, val, hint, extraAttrs='') {
   const attrsStr = extraAttrs || `id="${id}" onchange="autoSaveField('${id}')"`;
   return `<div class="form-group" id="fg-${id}">
     <label class="label" for="${id}">${esc(label)}${req?' <span style="color:var(--red)">*</span>':''}</label>
@@ -1992,7 +1994,7 @@ function fieldSelect(id, label, req, opts, val, hint, extraAttrs='') {
   </div>`;
 }
 
-function renderExtraFields(cat, d) {
+window.renderExtraFields = function renderExtraFields(cat, d) {
   const extras = EXTRA_FIELDS[cat] || [];
   if (!extras.length) return '';
   let html = `<div class="extra-section"><div class="h4" style="margin-top:0">Additional information — ${esc(cat)}</div>`;
@@ -2041,7 +2043,7 @@ function autoSaveField(id) {
   clearTimeout(window._autoSaveTimer);
   window._autoSaveTimer = setTimeout(buildTaskList, 600);
 }
-function attachAutoSave(step) {
+window.attachAutoSave = function attachAutoSave(step) {
   step.fields.forEach(id => {
     const el = document.getElementById(id);
     if (el && !el.getAttribute('oninput') && !el.getAttribute('onchange')) {
@@ -2050,7 +2052,7 @@ function attachAutoSave(step) {
     }
   });
 }
-function attachLiveValidation(step) {
+window.attachLiveValidation = function attachLiveValidation(step) {
   // Highlight field when user leaves it empty
   step.required.forEach(id => {
     const el = document.getElementById(id);
@@ -2065,7 +2067,7 @@ function attachLiveValidation(step) {
   });
 }
 
-function prefillStep(step) {
+window.prefillStep = function prefillStep(step) {
   const d = _draft;
   step.fields.forEach(id => {
     const el = document.getElementById(id);
@@ -2170,7 +2172,7 @@ function saveStep(stepId) {
 }
 
 // ── Review before submit ───────────────────────────────────────────
-function renderReview() {
+window.renderReview = function renderReview() {
   const d = _draft;
   const el = document.getElementById('step-content');
   const sp = STATE_PROCEDURES[d.state] || {};
@@ -2432,7 +2434,7 @@ function startNewApp() {
   buildTaskList();
   window.scrollTo(0, 0);
 }
-function resetForm() { resetApp(); }
+window.resetForm = function resetForm() { resetApp(); }
 function dupeApp() {
   if (!_curApp) return;
   clearDraft();
@@ -2444,7 +2446,7 @@ function dupeApp() {
 }
 
 // ── Init ─────────────────────────────────────────────────────────
-function initApply() {
+window.initApply = function initApply() {
   loadDraft();
   buildTaskList();
 }
@@ -2461,15 +2463,15 @@ let _bulkMode = false;
 let _bulkSel  = new Set();
 let _officerAuthed = false;
 
-function getEnf(){ try{ return JSON.parse(localStorage.getItem(ENF_KEY)||'[]'); }catch{ return []; } }
-function saveEnf(a){ try{ localStorage.setItem(ENF_KEY, JSON.stringify(a)); }catch{} }
-function getAppls(){ try{ return JSON.parse(localStorage.getItem(APPLS_KEY)||'[]'); }catch{ return []; } }
-function saveAppls(a){ try{ localStorage.setItem(APPLS_KEY, JSON.stringify(a)); }catch{} }
-function getNotes(ref){ try{ return JSON.parse(localStorage.getItem(NOTES_PFX+ref)||'[]'); }catch{ return []; } }
-function saveNotes(ref,n){ try{ localStorage.setItem(NOTES_PFX+ref, JSON.stringify(n)); }catch{} }
+window.getEnf = function getEnf(){ try{ return JSON.parse(localStorage.getItem(ENF_KEY)||'[]'); }catch{ return []; } }
+window.saveEnf = function saveEnf(a){ try{ localStorage.setItem(ENF_KEY, JSON.stringify(a)); }catch{} }
+window.getAppls = function getAppls(){ try{ return JSON.parse(localStorage.getItem(APPLS_KEY)||'[]'); }catch{ return []; } }
+window.saveAppls = function saveAppls(a){ try{ localStorage.setItem(APPLS_KEY, JSON.stringify(a)); }catch{} }
+window.getNotes = function getNotes(ref){ try{ return JSON.parse(localStorage.getItem(NOTES_PFX+ref)||'[]'); }catch{ return []; } }
+window.saveNotes = function saveNotes(ref,n){ try{ localStorage.setItem(NOTES_PFX+ref, JSON.stringify(n)); }catch{} }
 
 // Auto-generate enforcement entry on refusal with enforcement history
-function autoEnf(rec){
+window.autoEnf = function autoEnf(rec){
   if(rec.status === 'REFUSED' && rec.enforcement === 'yes'){
     const enf = getEnf();
     if(!enf.find(e => e.sourceRef === rec.reference)){
@@ -2489,7 +2491,7 @@ function autoEnf(rec){
 // Patch saveApp to trigger autoEnf
 
 // ══ URL HASH ROUTING ═══════════════════════════════════════════
-function handleHash(){
+window.handleHash = function handleHash(){
   const h = location.hash;
   if(!h) return;
   const mApp = h.match(/^#\/app\/(.+)$/);
@@ -2497,8 +2499,8 @@ function handleHash(){
   const mCo = h.match(/^#\/company\/(.+)$/);
   if(mCo){ showPage('register'); setTimeout(() => viewCompany(decodeURIComponent(mCo[1])), 80); return; }
 }
-window.addEventListener('hashchange', handleHash);
-window.addEventListener('load', handleHash);
+window.addEventListener('hashchange', function(){ typeof handleHash!=='undefined'&&handleHash(); });
+window.addEventListener('load', function(){ typeof handleHash!=='undefined'&&handleHash(); });
 
 // ══ REGISTER — CARD VIEW ═══════════════════════════════════════
 function renderReg(){
@@ -3027,7 +3029,7 @@ function resetAppeal(){
   updateCharCount('ap-stmt', 100);
 }
 
-function renderAppealsList(){
+window.renderAppealsList = function renderAppealsList(){
   const el = document.getElementById('appeals-list'); if(!el) return;
   const appls = getAppls();
   if(!appls.length){ el.innerHTML = '<p class="body-s" style="color:var(--ink4)">No appeals submitted yet.</p>'; return; }
@@ -3066,7 +3068,7 @@ function officerLogout(){
   showPage('home');
 }
 
-function renderOfficerDash(){
+window.renderOfficerDash = function renderOfficerDash(){
   const apps    = getApps();
   const enf     = getEnf();
   const appls   = getAppls();
@@ -3454,6 +3456,679 @@ function doCopy(text,btn){
 }
 
 // ══ INIT ══════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════════
+// NEW FEATURE BLOCK — inserted before DOMContentLoaded
+// ══════════════════════════════════════════════════════════════════
+
+// ── Storage keys ──────────────────────────────────────────────────
+const COMP_KEY    = 'hal_compliance';
+const AMEND_KEY   = 'hal_amendments';
+const TRANSFER_KEY= 'hal_transfers';
+const SEARCH_KEY  = 'hal_saved_searches';
+const GZ_SUBS_KEY = 'hal_gz_subscriptions';
+const GZ_STAT_KEY = 'hal_gz_statutory';
+
+window.getCompliance = function getCompliance(){ try{return JSON.parse(localStorage.getItem(COMP_KEY)||'[]');}catch{return[];} }
+window.saveCompliance = function saveCompliance(a){ localStorage.setItem(COMP_KEY,JSON.stringify(a)); }
+window.getAmendments = function getAmendments(){ try{return JSON.parse(localStorage.getItem(AMEND_KEY)||'[]');}catch{return[];} }
+window.saveAmendments = function saveAmendments(a){ localStorage.setItem(AMEND_KEY,JSON.stringify(a)); }
+window.getTransfers = function getTransfers(){ try{return JSON.parse(localStorage.getItem(TRANSFER_KEY)||'[]');}catch{return[];} }
+window.saveTransfers = function saveTransfers(a){ localStorage.setItem(TRANSFER_KEY,JSON.stringify(a)); }
+window.getSavedSearches = function getSavedSearches(){ try{return JSON.parse(localStorage.getItem(SEARCH_KEY)||'[]');}catch{return[];} }
+window.saveSavedSearches = function saveSavedSearches(a){ localStorage.setItem(SEARCH_KEY,JSON.stringify(a)); }
+window.getGzSubs = function getGzSubs(){ try{return JSON.parse(localStorage.getItem(GZ_SUBS_KEY)||'[]');}catch{return[];} }
+window.saveGzSubs = function saveGzSubs(a){ localStorage.setItem(GZ_SUBS_KEY,JSON.stringify(a)); }
+window.getGzStatutory = function getGzStatutory(){ try{return JSON.parse(localStorage.getItem(GZ_STAT_KEY)||'[]');}catch{return[];} }
+window.saveGzStatutory = function saveGzStatutory(a){ localStorage.setItem(GZ_STAT_KEY,JSON.stringify(a)); }
+
+// ── Structured conditions ─────────────────────────────────────────
+// Convert plain string conditions to structured objects on load
+window.upgradeConditions = function upgradeConditions(rec){
+  if(!rec.conditions||!rec.conditions.length) return rec;
+  rec.conditions = rec.conditions.map((c,i) => {
+    if(typeof c === 'string'){
+      const isDue = c.toLowerCase().includes('quarterly') || c.toLowerCase().includes('annual') || c.toLowerCase().includes('monthly');
+      const dueDate = isDue ? calcDueDate(rec.submissionDate, c) : null;
+      return {
+        id: rec.reference + '-C' + (i+1),
+        text: c,
+        category: condCategory(c),
+        dueDate,
+        status: dueDate && new Date(dueDate) < new Date() ? 'overdue' : dueDate ? 'pending' : 'ongoing',
+        submittedDate: null,
+        docRef: null,
+      };
+    }
+    return c;
+  });
+  return rec;
+}
+window.calcDueDate = function calcDueDate(submissionDate, text){
+  const base = new Date(submissionDate);
+  if(text.toLowerCase().includes('quarterly')) {
+    base.setMonth(base.getMonth() + 3);
+  } else if(text.toLowerCase().includes('annual')) {
+    base.setFullYear(base.getFullYear() + 1);
+  } else if(text.toLowerCase().includes('monthly')) {
+    base.setMonth(base.getMonth() + 1);
+  } else return null;
+  return base.toISOString();
+}
+window.condCategory = function condCategory(text){
+  const t = text.toLowerCase();
+  if(t.includes('report')) return 'reporting';
+  if(t.includes('audit')) return 'audit';
+  if(t.includes('officer') || t.includes('dpo')) return 'personnel';
+  if(t.includes('insurance') || t.includes('capital')) return 'financial';
+  if(t.includes('security') || t.includes('vetting')) return 'security';
+  if(t.includes('water') || t.includes('tribunal')) return 'regulatory';
+  return 'compliance';
+}
+
+// ── Compliance submissions ────────────────────────────────────────
+window.submitCompliance = function submitCompliance(licRef, condId, period, narrative, docRef){
+  const comps = getCompliance();
+  const sub = {
+    id: 'COMP-' + Date.now(),
+    licRef, condId, period,
+    narrative, docRef: docRef||'',
+    submittedAt: new Date().toISOString(),
+    status: 'submitted',
+  };
+  comps.unshift(sub);
+  saveCompliance(comps);
+
+  // Update condition status on the application
+  const apps = getApps();
+  const idx = apps.findIndex(a => a.reference === licRef);
+  if(idx !== -1){
+    apps[idx] = upgradeConditions(apps[idx]);
+    const cond = apps[idx].conditions?.find(c => c.id === condId);
+    if(cond){ cond.status = 'submitted'; cond.submittedDate = sub.submittedAt; cond.docRef = docRef||''; }
+    localStorage.setItem('hal_apps', JSON.stringify(apps));
+  }
+  return sub;
+}
+
+window.renderConditionsTable = function renderConditionsTable(rec){
+  const r = upgradeConditions(rec);
+  if(!r.conditions?.length) return '';
+  const statusCls = s => s==='submitted'?'tag--approved':s==='overdue'?'tag--refused':'tag--pending';
+  const statusLabel = s => s==='submitted'?'Submitted':s==='overdue'?'Overdue':'Pending';
+  const comps = getCompliance().filter(c => c.licRef === rec.reference);
+
+  return `<div style="margin:16px 0">
+    <h3 class="h4">Licence conditions (${r.conditions.length})</h3>
+    ${r.conditions.map((c,i) => {
+      const lastSub = comps.filter(s => s.condId === c.id).sort((a,b) => new Date(b.submittedAt)-new Date(a.submittedAt))[0];
+      const condStatus = lastSub ? 'submitted' : c.status || 'pending';
+      return `<div style="border:1px solid var(--line2);border-left:4px solid ${condStatus==='submitted'?'var(--green)':condStatus==='overdue'?'var(--red)':'var(--amber)'}; padding:12px 14px;margin-bottom:8px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px">
+          <div style="flex:1">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4);margin-bottom:3px">${esc(c.category||'compliance')}</div>
+            <div style="font-size:14px;color:var(--ink2);line-height:1.6">${esc(c.text)}</div>
+          </div>
+          <span class="tag ${statusCls(condStatus)}" style="flex-shrink:0">${statusLabel(condStatus)}</span>
+        </div>
+        ${c.dueDate?`<div style="font-size:12px;color:var(--ink4);font-family:var(--mono)">Due: ${fmtDate(c.dueDate)}</div>`:''}
+        ${lastSub?`<div style="font-size:12px;color:var(--green);margin-top:4px">Last submitted: ${fmtDate(lastSub.submittedAt)}${lastSub.docRef?' · Ref: '+esc(lastSub.docRef):''}</div>`:''}
+        <div style="margin-top:10px">
+          <details class="faq">
+            <summary style="font-size:13px;color:var(--terra)">Submit compliance report</summary>
+            <div class="faq-body" style="padding-top:10px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input class="input" type="text" id="comp-period-${esc(c.id)}" placeholder="Period (e.g. Q1 2025)" style="flex:1;min-width:140px;font-size:13px;padding:6px 10px">
+                <input class="input" type="text" id="comp-docref-${esc(c.id)}" placeholder="Document reference (optional)" style="flex:1;min-width:140px;font-size:13px;padding:6px 10px">
+              </div>
+              <textarea class="textarea" id="comp-narrative-${esc(c.id)}" rows="3" placeholder="Compliance narrative…" style="margin-top:6px;font-size:13px"></textarea>
+              <button class="btn btn-secondary btn-sm" style="margin-top:8px"
+                onclick="doSubmitCompliance('${esc(rec.reference)}','${esc(c.id)}')">Submit report</button>
+            </div>
+          </details>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+window.doSubmitCompliance = function doSubmitCompliance(licRef, condId){
+  const period = document.getElementById('comp-period-'+condId)?.value.trim();
+  const narrative = document.getElementById('comp-narrative-'+condId)?.value.trim();
+  const docRef = document.getElementById('comp-docref-'+condId)?.value.trim();
+  if(!period||!narrative){ alert('Period and narrative are required.'); return; }
+  submitCompliance(licRef, condId, period, narrative, docRef);
+  viewRecord(licRef);
+}
+
+// ── Amendment applications ────────────────────────────────────────
+const AMEND_TYPES = [
+  {v:'locations', l:'Change of operating locations'},
+  {v:'hbrn', l:'Change of HBRN (acquisition or restructure)'},
+  {v:'personnel', l:'Change of key personnel'},
+  {v:'activities', l:'Addition or change of business activities'},
+  {v:'contact', l:'Change of contact details'},
+  {v:'address', l:'Change of registered address'},
+  {v:'other', l:'Other amendment'},
+];
+
+window.renderAmendmentForm = function renderAmendmentForm(sourceRef){
+  const rec = getApps().find(a => a.reference === sourceRef);
+  if(!rec) return '';
+  return `<div style="margin-top:16px">
+    <h3 class="h4">Submit an amendment</h3>
+    <div class="inset inset--terra" style="margin-bottom:14px">Amendments update a specific aspect of an existing licence without requiring a full reapplication. Minor amendments are processed within 5 working days.</div>
+    <div class="form-group">
+      <label class="label" style="font-size:15px">Amendment type <span style="color:var(--red)">*</span></label>
+      <select class="select" id="amend-type-${esc(sourceRef)}" style="max-width:360px">
+        <option value="">— Select —</option>
+        ${AMEND_TYPES.map(t=>`<option value="${esc(t.v)}">${esc(t.l)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="label" style="font-size:15px">Description of change <span style="color:var(--red)">*</span></label>
+      <textarea class="textarea" id="amend-desc-${esc(sourceRef)}" rows="4" placeholder="Describe exactly what is changing and why…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="label" style="font-size:15px">Supporting evidence or document reference</label>
+      <input class="input" type="text" id="amend-doc-${esc(sourceRef)}" placeholder="e.g. Board resolution BR-2025-047">
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="submitAmendment('${esc(sourceRef)}')">Submit amendment</button>
+  </div>`;
+}
+
+window.submitAmendment = function submitAmendment(sourceRef){
+  const type = document.getElementById('amend-type-'+sourceRef)?.value;
+  const desc = document.getElementById('amend-desc-'+sourceRef)?.value.trim();
+  const doc  = document.getElementById('amend-doc-'+sourceRef)?.value.trim();
+  if(!type||!desc){ alert('Amendment type and description are required.'); return; }
+  const amends = getAmendments();
+  const a = {
+    reference: 'AMD-'+Date.now(),
+    sourceRef, type, description: desc, docRef: doc||'',
+    submittedAt: new Date().toISOString(),
+    status: 'PENDING',
+    decidedAt: null, outcome: null,
+  };
+  amends.unshift(a); saveAmendments(amends);
+  alert(`Amendment ${a.reference} submitted. Processing time: 5 working days.`);
+  viewRecord(sourceRef);
+}
+
+window.renderAmendmentHistory = function renderAmendmentHistory(sourceRef){
+  const amends = getAmendments().filter(a => a.sourceRef === sourceRef);
+  if(!amends.length) return '';
+  return `<h3 class="h4">Amendments (${amends.length})</h3>
+    ${amends.map(a=>`<div style="border:1px solid var(--line2);border-left:4px solid ${a.status==='APPROVED'?'var(--green)':a.status==='REFUSED'?'var(--red)':'var(--amber)'};padding:12px 14px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:4px">
+        <div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink4)">${esc(a.reference)}</span>
+          <span style="font-size:13px;font-weight:600;color:var(--ink);margin-left:8px">${esc(AMEND_TYPES.find(t=>t.v===a.type)?.l||a.type)}</span>
+        </div>
+        <span class="tag tag--${a.status==='APPROVED'?'approved':a.status==='REFUSED'?'refused':'pending'}">${esc(a.status)}</span>
+      </div>
+      <div style="font-size:13px;color:var(--ink2);margin-bottom:4px">${esc(a.description)}</div>
+      ${a.docRef?`<div style="font-size:12px;color:var(--ink4)">Doc: ${esc(a.docRef)}</div>`:''}
+      <div style="font-size:11px;color:var(--ink4);font-family:var(--mono);margin-top:4px">${fmtDate(a.submittedAt)}</div>
+    </div>`).join('')}`;
+}
+
+// ── Licence transfer ──────────────────────────────────────────────
+window.renderTransferForm = function renderTransferForm(sourceRef){
+  return `<div style="margin-top:16px">
+    <h3 class="h4">Apply for licence transfer</h3>
+    <div class="inset inset--terra" style="margin-bottom:14px">Use when a licence needs to transfer to a new HBRN due to acquisition, merger, or restructure. A new certificate will be issued under the new HBRN.</div>
+    <div class="form-group">
+      <label class="label" style="font-size:15px">New HBRN <span style="color:var(--red)">*</span></label>
+      <input class="input input--sm" type="text" id="xfer-hbrn-${esc(sourceRef)}" maxlength="12">
+    </div>
+    <div class="form-group">
+      <label class="label" style="font-size:15px">New organisation name <span style="color:var(--red)">*</span></label>
+      <input class="input" type="text" id="xfer-org-${esc(sourceRef)}">
+    </div>
+    <div class="form-group">
+      <label class="label" style="font-size:15px">Board resolution or transaction reference <span style="color:var(--red)">*</span></label>
+      <input class="input" type="text" id="xfer-doc-${esc(sourceRef)}" placeholder="e.g. BR-2025-047 or Companies House filing">
+    </div>
+    <div class="form-group">
+      <label class="label" style="font-size:15px">Effective date <span style="color:var(--red)">*</span></label>
+      <input class="input input--sm" type="date" id="xfer-date-${esc(sourceRef)}">
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="submitTransfer('${esc(sourceRef)}')">Submit transfer application</button>
+  </div>`;
+}
+
+window.submitTransfer = function submitTransfer(sourceRef){
+  const newHbrn = document.getElementById('xfer-hbrn-'+sourceRef)?.value.trim();
+  const newOrg  = document.getElementById('xfer-org-'+sourceRef)?.value.trim();
+  const doc     = document.getElementById('xfer-doc-'+sourceRef)?.value.trim();
+  const date    = document.getElementById('xfer-date-'+sourceRef)?.value;
+  if(!newHbrn||!newOrg||!doc||!date){ alert('All fields are required for a transfer application.'); return; }
+  const transfers = getTransfers();
+  const t = {
+    reference: 'XFR-'+Date.now(),
+    sourceRef, newHbrn, newOrg, docRef: doc,
+    effectiveDate: date, submittedAt: new Date().toISOString(),
+    status: 'PENDING',
+  };
+  transfers.unshift(t); saveTransfers(transfers);
+  alert(`Transfer application ${t.reference} submitted. Processing time: 10 working days.`);
+  viewRecord(sourceRef);
+}
+
+// ── Renewal flow ──────────────────────────────────────────────────
+const RENEWAL_STEPS = [
+  { id:'confirm', title:'Confirm details', desc:'Review and confirm unchanged details' },
+  { id:'changes', title:'What has changed', desc:'Risk, enforcement, personnel, activities' },
+  { id:'rdecl',   title:'Declaration',     desc:'Statutory renewal declaration' },
+];
+
+window.startRenewal = function startRenewal(sourceRef){
+  const rec = getApps().find(a => a.reference === sourceRef);
+  if(!rec) return;
+  // Store renewal context in sessionStorage
+  try{ sessionStorage.setItem('hal_renewal_src', sourceRef); }catch{}
+  showPage('renewal');
+  setTimeout(()=>renderRenewalPage(sourceRef), 60);
+}
+
+window.renderRenewalPage = function renderRenewalPage(sourceRef){
+  const el = document.getElementById('renewal-content');
+  if(!el) return;
+  const rec = getApps().find(a => a.reference === sourceRef);
+  if(!rec){ el.innerHTML='<p class="body">Application not found.</p>'; return; }
+  el.innerHTML = `
+    <div class="step-head">
+      <div class="step-num">Renewal — ${esc(rec.reference)}</div>
+      <div class="step-title">Renew ${esc(rec.licType)}</div>
+      <div class="step-desc">${esc(rec.orgName)} · Expires ${fmtDate(rec.expiryDate)}</div>
+    </div>
+    <div class="inset inset--terra">This renewal updates only what has changed. All other details carry over from the original application.</div>
+
+    <h2 class="h3" style="margin-top:24px">Unchanged details (carried over)</h2>
+    <div class="app-summary-box">
+      <div class="app-summary-row"><span class="app-summary-key">Organisation</span><span class="app-summary-val">${esc(rec.orgName)}</span></div>
+      <div class="app-summary-row"><span class="app-summary-key">HBRN</span><span class="app-summary-val mono">${esc(rec.hbrn)}</span></div>
+      <div class="app-summary-row"><span class="app-summary-key">Licence type</span><span class="app-summary-val">${esc(rec.licType)}</span></div>
+      <div class="app-summary-row"><span class="app-summary-key">State</span><span class="app-summary-val">${esc(rec.state||'—')}</span></div>
+      <div class="app-summary-row"><span class="app-summary-key">Category</span><span class="app-summary-val">${esc(rec.licCat)}</span></div>
+    </div>
+
+    <h2 class="h3">What has changed since the original application?</h2>
+    <div class="form-group">
+      <label class="label" for="ren-risk">Current risk level <span style="color:var(--red)">*</span></label>
+      <select class="select" id="ren-risk" style="max-width:360px">
+        <option value="">— Select —</option>
+        <option value="low" ${rec.risk==='low'?'selected':''}>Low — standard operations</option>
+        <option value="medium" ${rec.risk==='medium'?'selected':''}>Medium — some regulated activities</option>
+        <option value="high" ${rec.risk==='high'?'selected':''}>High — significant hazards</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="label">Prior enforcement in the past 12 months? <span style="color:var(--red)">*</span></label>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+        <label class="finder-opt"><input type="radio" name="ren-enf" value="yes"><span class="finder-opt-label">Yes</span></label>
+        <label class="finder-opt"><input type="radio" name="ren-enf" value="no" checked><span class="finder-opt-label">No</span></label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="label" for="ren-changes">Material changes to business activities</label>
+      <div class="hint-text">Leave blank if no material changes since last application</div>
+      <textarea class="textarea" id="ren-changes" rows="4"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="finder-opt" style="align-items:flex-start">
+        <input type="checkbox" id="ren-decl">
+        <span class="finder-opt-label">I confirm that the information provided in this renewal is accurate and complete, and that the organisation continues to meet all licence conditions.</span>
+      </label>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="submitRenewal('${esc(sourceRef)}')">Submit renewal</button>
+      <button class="btn btn-secondary" onclick="showPage('register')">Cancel</button>
+    </div>`;
+}
+
+window.submitRenewal = function submitRenewal(sourceRef){
+  const risk = document.getElementById('ren-risk')?.value;
+  const enf  = document.querySelector('input[name="ren-enf"]:checked')?.value;
+  const changes = document.getElementById('ren-changes')?.value.trim();
+  const decl = document.getElementById('ren-decl')?.checked;
+  if(!risk||!enf){ alert('Risk level and enforcement history are required.'); return; }
+  if(!decl){ alert('You must confirm the declaration.'); return; }
+  const rec = getApps().find(a => a.reference === sourceRef);
+  if(!rec) return;
+  const data = { ...rec, risk, enforcement: enf, bizDesc: changes || rec.bizDesc, declaration: true };
+  const decision = (window.decide||decide)(data);
+  const renewal = {
+    ...data, ...decision,
+    renewalOf: sourceRef,
+    savedAt: new Date().toISOString(),
+    reference: 'NCD-REN-' + Date.now(),
+  };
+  saveApp(renewal);
+  // Mark original as renewed
+  const apps = getApps();
+  const idx = apps.findIndex(a => a.reference === sourceRef);
+  if(idx !== -1){ apps[idx].renewedBy = renewal.reference; localStorage.setItem('hal_apps',JSON.stringify(apps)); }
+  showPage('register');
+  setTimeout(()=>{ renderReg(); viewRecord(renewal.reference); }, 80);
+}
+
+// ── Global search ─────────────────────────────────────────────────
+window.globalSearch = function globalSearch(q){
+  if(!q||q.length < 2) return [];
+  const lq = q.toLowerCase();
+  const results = [];
+
+  // Applications
+  getApps().forEach(a => {
+    const matches = [a.orgName,a.hbrn,a.reference,a.licType,a.licCat,a.state,a.bizDesc]
+      .some(v => v && v.toLowerCase().includes(lq));
+    if(matches) results.push({ type:'application', ref:a.reference, title:a.orgName,
+      sub:`${a.licType} · ${a.status}`, action:`viewRecord('${a.reference}')` });
+  });
+
+  // Enforcement
+  getEnf().forEach(e => {
+    if([e.orgName,e.hbrn,e.id,e.summary].some(v=>v&&v.toLowerCase().includes(lq)))
+      results.push({ type:'enforcement', ref:e.id, title:e.orgName,
+        sub:`${e.type.replace(/_/g,' ')} · ${fmtDate(e.date)}`,
+        action:`showPage('enforcement')` });
+  });
+
+  // Appeals
+  getAppls().forEach(ap => {
+    if([ap.reference,ap.sourceRef,ap.statement].some(v=>v&&v.toLowerCase().includes(lq)))
+      results.push({ type:'appeal', ref:ap.reference, title:`Appeal ${ap.reference}`,
+        sub:`vs ${ap.sourceRef} · ${ap.outcome||'PENDING'}`,
+        action:`showPage('appeals')` });
+  });
+
+  // Amendments
+  getAmendments().forEach(a => {
+    if([a.reference,a.sourceRef,a.description].some(v=>v&&v.toLowerCase().includes(lq)))
+      results.push({ type:'amendment', ref:a.reference, title:`Amendment ${a.reference}`,
+        sub:`to ${a.sourceRef} · ${a.status}`, action:`viewRecord('${a.sourceRef}')` });
+  });
+
+  // Gazette statutory notices
+  getGzStatutory().forEach(n => {
+    if([n.title,n.body,n.reference].some(v=>v&&v.toLowerCase().includes(lq)))
+      results.push({ type:'gazette', ref:n.reference, title:n.title,
+        sub:`Gazette notice · ${fmtDate(n.date)}`, action:`showPage('gazette')` });
+  });
+
+  return results.slice(0, 20);
+}
+
+window.renderSearchResults = function renderSearchResults(){
+  const q = document.getElementById('global-search-input')?.value.trim();
+  const el = document.getElementById('global-search-results');
+  if(!el) return;
+  if(!q||q.length<2){ el.innerHTML=''; return; }
+  const results = globalSearch(q);
+  const typeIcon = {application:'📄',enforcement:'⚠',appeal:'⚖',amendment:'✏',gazette:'📰'};
+  const typeLabel = {application:'Application',enforcement:'Enforcement',appeal:'Appeal',amendment:'Amendment',gazette:'Gazette'};
+  if(!results.length){
+    el.innerHTML=`<div style="padding:12px 16px;font-size:14px;color:var(--ink4)">No results for "${esc(q)}"</div>`;
+    return;
+  }
+  // Group by type
+  const grouped = {};
+  results.forEach(r=>{ if(!grouped[r.type])grouped[r.type]=[]; grouped[r.type].push(r); });
+  el.innerHTML = Object.entries(grouped).map(([type,items])=>`
+    <div style="border-bottom:1px solid var(--line2)">
+      <div style="padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);background:var(--bg1)">${typeLabel[type]||type}</div>
+      ${items.map(r=>`<div style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--line2)" onclick="${esc(r.action)};document.getElementById('global-search-input').value='';document.getElementById('global-search-results').innerHTML=''">
+        <div style="font-size:14px;font-weight:600;color:var(--terra)">${typeIcon[r.type]||''} ${esc(r.title)}</div>
+        <div style="font-size:12px;color:var(--ink4)">${esc(r.sub)}</div>
+      </div>`).join('')}
+    </div>`).join('');
+}
+
+// ── Register statistics ───────────────────────────────────────────
+window.renderRegStats = function renderRegStats(){
+  const el = document.getElementById('reg-stats');
+  if(!el) return;
+  const apps = getApps();
+  const now = Date.now();
+  const active = apps.filter(a=>a.status==='APPROVED'||a.status==='APPROVED WITH CONDITIONS');
+  const refused = apps.filter(a=>a.status==='REFUSED');
+  const suspended = apps.filter(a=>a.status==='SUSPENDED');
+  const expiringQ = active.filter(a=>{
+    if(!a.expiryDate) return false;
+    const d = new Date(a.expiryDate).getTime();
+    return d > now && d - now < 90*86400000;
+  });
+  const openEnf = getEnf().filter(e=>e.type!=='REVOKED');
+  const rate = apps.length ? Math.round((refused.length/apps.length)*100) : 0;
+  el.innerHTML = `
+    <div class="stats-strip" style="margin-bottom:20px">
+      <div class="stat-cell"><div class="stat-val">${active.length}</div><div class="stat-key">Active licences</div></div>
+      <div class="stat-cell"><div class="stat-val" style="color:${suspended.length?'var(--amber)':'inherit'}">${suspended.length}</div><div class="stat-key">Suspended</div></div>
+      <div class="stat-cell"><div class="stat-val" style="color:${expiringQ.length?'var(--amber)':'inherit'}">${expiringQ.length}</div><div class="stat-key">Expiring this quarter</div></div>
+      <div class="stat-cell"><div class="stat-val">${rate}%</div><div class="stat-key">Refusal rate</div></div>
+      <div class="stat-cell"><div class="stat-val" style="color:${openEnf.length?'var(--red)':'inherit'}">${openEnf.length}</div><div class="stat-key">Open enforcement</div></div>
+    </div>`;
+}
+
+// ── Saved searches ────────────────────────────────────────────────
+window.saveCurrentSearch = function saveCurrentSearch(){
+  const q   = document.getElementById('reg-search')?.value||'';
+  const cat = document.getElementById('reg-cat')?.value||'';
+  const st  = document.getElementById('reg-status')?.value||'';
+  const stf = document.getElementById('reg-state')?.value||'';
+  const name = prompt('Name this saved search:');
+  if(!name) return;
+  const searches = getSavedSearches();
+  searches.push({ id:'S'+Date.now(), name, q, cat, status:st, state:stf });
+  saveSavedSearches(searches);
+  renderSavedSearches();
+}
+
+window.applySavedSearch = function applySavedSearch(id){
+  const s = getSavedSearches().find(x=>x.id===id);
+  if(!s) return;
+  const set = (elId,val)=>{ const e=document.getElementById(elId); if(e)e.value=val; };
+  set('reg-search',s.q); set('reg-cat',s.cat); set('reg-status',s.status); set('reg-state',s.state);
+  renderReg();
+}
+
+window.deleteSavedSearch = function deleteSavedSearch(id){
+  saveSavedSearches(getSavedSearches().filter(s=>s.id!==id));
+  renderSavedSearches();
+}
+
+window.renderSavedSearches = function renderSavedSearches(){
+  const el = document.getElementById('saved-searches');
+  if(!el) return;
+  const searches = getSavedSearches();
+  if(!searches.length){ el.innerHTML=''; return; }
+  el.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center">
+    <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4)">Saved:</span>
+    ${searches.map(s=>`<div style="display:inline-flex;align-items:center;gap:0">
+      <button class="btn btn-secondary btn-sm" style="border-radius:0;font-size:12px;padding:4px 10px" onclick="applySavedSearch('${esc(s.id)}')">${esc(s.name)}</button>
+      <button class="btn btn-secondary btn-sm" style="border-radius:0;border-left:none;font-size:11px;padding:4px 7px;color:var(--red)" onclick="deleteSavedSearch('${esc(s.id)}')">✕</button>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ── Suspension (officer action) ───────────────────────────────────
+window.suspendLicence = function suspendLicence(ref){
+  const apps = getApps();
+  const idx = apps.findIndex(a=>a.reference===ref); if(idx===-1)return;
+  apps[idx].status = 'SUSPENDED';
+  apps[idx].suspendedAt = new Date().toISOString();
+  localStorage.setItem('hal_apps',JSON.stringify(apps));
+  const enf = getEnf();
+  enf.unshift({id:'ENF-'+Date.now(),sourceRef:ref,orgName:apps[idx].orgName,
+    hbrn:apps[idx].hbrn,state:apps[idx].state,type:'ENHANCED_MONITORING',
+    date:new Date().toISOString(),summary:`Licence suspended pending investigation by NCD officer.`});
+  saveEnf(enf);
+}
+
+window.reinstateLicence = function reinstateLicence(ref){
+  const apps = getApps();
+  const idx = apps.findIndex(a=>a.reference===ref); if(idx===-1)return;
+  apps[idx].status = 'APPROVED WITH CONDITIONS';
+  apps[idx].reinstatedAt = new Date().toISOString();
+  localStorage.setItem('hal_apps',JSON.stringify(apps));
+}
+
+// ── Gazette editions + subscriptions + statutory notices ──────────
+let _gzEditionCounter = null;
+window.getNextGzEdition = function getNextGzEdition(){
+  if(!_gzEditionCounter){
+    const existing = [
+      ...getApps().map(a=>a.gazetteEdition||0),
+      ...getEnf().map(e=>e.gazetteEdition||0),
+    ];
+    _gzEditionCounter = Math.max(46, ...existing);
+  }
+  _gzEditionCounter++;
+  return _gzEditionCounter;
+}
+
+// Assign edition numbers to new entries
+window.assignGazette = function assignGazette(obj){
+  if(!obj.gazetteEdition){
+    obj.gazetteEdition = getNextGzEdition();
+    obj.gazetteNoticeNum = 1;
+  }
+  return obj;
+}
+
+// ── Gazette subscription ─────────────────────────────────────────
+window.renderGzSubscription = function renderGzSubscription(){
+  const el = document.getElementById('gz-subscription');
+  if(!el) return;
+  const subs = getGzSubs();
+  el.innerHTML = `<div style="background:var(--bg1);border:1px solid var(--line2);padding:16px;margin-bottom:20px">
+    <h3 class="h4" style="margin-top:0">Gazette notifications</h3>
+    <p style="font-size:14px;color:var(--ink3);margin-bottom:10px">Receive alerts when new notices match your interests.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input class="input" type="email" id="gz-sub-email" placeholder="your@email.com" style="flex:1;min-width:180px;font-size:14px;padding:6px 10px">
+      <select class="select" id="gz-sub-cat" style="width:180px;font-size:14px;padding:6px 10px">
+        <option value="">All categories</option>
+        <option>Mineral Extraction</option><option>Water Rights</option><option>Energy</option>
+        <option>Technology &amp; Signals</option><option>Finance</option><option>Security &amp; Defence</option>
+      </select>
+      <select class="select" id="gz-sub-state" style="width:150px;font-size:14px;padding:6px 10px">
+        <option value="">All states</option>
+        <option>Salara</option><option>Sonora</option><option>Colorada</option>
+        <option>Mescal</option><option>Wyomara</option><option>Caldara</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" onclick="addGzSub()">Subscribe</button>
+    </div>
+    ${subs.length?`<div style="display:flex;flex-wrap:wrap;gap:6px">
+      ${subs.map(s=>`<div style="background:var(--terra-faint);border:1px solid var(--terra);padding:3px 10px;font-size:12px;display:flex;align-items:center;gap:6px">
+        <span style="color:var(--ink2)">${esc(s.email)}${s.cat?' · '+esc(s.cat):''}${s.state?' · '+esc(s.state):''}</span>
+        <button onclick="removeGzSub('${esc(s.id)}')" style="background:none;border:none;cursor:pointer;color:var(--terra);font-size:11px;padding:0">✕</button>
+      </div>`).join('')}
+    </div>`:''}
+  </div>`;
+}
+
+window.addGzSub = function addGzSub(){
+  const email = document.getElementById('gz-sub-email')?.value.trim();
+  const cat   = document.getElementById('gz-sub-cat')?.value||'';
+  const state = document.getElementById('gz-sub-state')?.value||'';
+  if(!email||!email.includes('@')){ alert('Enter a valid email address.'); return; }
+  const subs = getGzSubs();
+  subs.push({id:'GS'+Date.now(),email,cat,state,createdAt:new Date().toISOString()});
+  saveGzSubs(subs);
+  renderGzSubscription();
+  checkGzSubMatches();
+}
+
+window.removeGzSub = function removeGzSub(id){
+  saveGzSubs(getGzSubs().filter(s=>s.id!==id));
+  renderGzSubscription();
+}
+
+window.checkGzSubMatches = function checkGzSubMatches(){
+  const subs = getGzSubs();
+  if(!subs.length) return;
+  const apps = getApps().slice(0,5);
+  const matches = [];
+  subs.forEach(s=>{
+    apps.forEach(a=>{
+      if((!s.cat||a.licCat===s.cat)&&(!s.state||a.state===s.state))
+        matches.push(`${a.orgName} — ${a.licType}`);
+    });
+  });
+  if(matches.length){
+    const el = document.getElementById('gz-sub-alert');
+    if(el){ el.style.display=''; el.innerHTML=`<strong>📬 ${matches.length} new gazette ${matches.length===1?'notice matches':'notices match'} your subscription${matches.length>1?'s':''}.</strong>`; }
+  }
+}
+
+// ── Statutory notices ─────────────────────────────────────────────
+const DEFAULT_STATUTORY = [
+  {
+    reference:'STAT-2025-001',
+    type:'consultation',
+    title:'Proposed amendment to Mineral Extraction fee schedule',
+    body:'The National Commerce Directorate proposes to revise fee multipliers for Mineral Extraction licences in Colorada and Mescal, effective 1 January 2026. The proposed Colorada multiplier will increase from ×1.15 to ×1.25 to reflect increased administrative burden on the Colorada Extraction Registry. The Mescal multiplier will remain at ×0.9. Comments are invited from all affected licence holders.',
+    state:'Colorada',
+    category:'Mineral Extraction',
+    deadline:'2025-09-30',
+    date:'2025-07-01',
+    gazetteEdition:47,
+  },
+  {
+    reference:'STAT-2025-002',
+    type:'policy',
+    title:'Implementation of the Pacific Financial Services Framework — Caldara',
+    body:'Following the 2023 Pacific Trade Normalisation Agreement, the NCD confirms that Pacific Coast Federation-registered financial entities operating in Caldara may now apply for Financial Technology Licences under the simplified Pacific Financial Services Framework. Applications under this framework must be submitted through the Caldara Pacific Trade Desk and will be reviewed by the Caldara Finance Oversight Panel. Standard processing time of 8 working days applies.',
+    state:'Caldara',
+    category:'Finance',
+    deadline:null,
+    date:'2025-06-15',
+    gazetteEdition:46,
+  },
+  {
+    reference:'STAT-2025-003',
+    type:'appointment',
+    title:'Appointment of Water Tribunal presiding officer — Sonora',
+    body:'Notice is hereby given that Ms. Adaeze Okonkwo has been appointed as Presiding Officer of the Sonora Water Tribunal with effect from 1 August 2025, pursuant to the Water Rights Act 2014 (HAL), section 22(3). Ms. Okonkwo replaces Mr. Thomas Hargreaves who retired after fourteen years of service to the Tribunal. All pending applications before the Tribunal will continue to be processed without interruption.',
+    state:'Sonora',
+    category:'Water Rights',
+    deadline:null,
+    date:'2025-07-15',
+    gazetteEdition:48,
+  },
+];
+
+window.initStatutoryNotices = function initStatutoryNotices(){
+  if(!getGzStatutory().length){
+    saveGzStatutory(DEFAULT_STATUTORY);
+  }
+}
+
+// ── Multi-state applications ──────────────────────────────────────
+// Added to the org step: additional states checkbox
+window.renderMultiStateField = function renderMultiStateField(d){
+  const ALL_STATES = ['Salara','Sonora','Colorada','Mescal','Wyomara','Caldara'];
+  const selected = d.additionalStates||[];
+  return `<div class="form-group" id="fg-additionalStates">
+    <label class="label">Additional states of operation</label>
+    <div class="hint-text">If your operations span multiple states, select all that apply. Each state's procedures will apply.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+      ${ALL_STATES.map(s=>`<label style="display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line2);cursor:pointer;font-size:14px;${selected.includes(s)?'background:var(--terra-faint);border-color:var(--terra)':''}">
+        <input type="checkbox" name="additionalStates" value="${esc(s)}" ${selected.includes(s)?'checked':''}
+          onchange="updateAdditionalStates()"> ${esc(s)}
+      </label>`).join('')}
+    </div>
+  </div>`;
+}
+
+window.updateAdditionalStates = function updateAdditionalStates(){
+  const checked = [...document.querySelectorAll('input[name="additionalStates"]:checked')].map(i=>i.value);
+  _draft.additionalStates = checked;
+  saveDraft();
+}
+
+
 // ── Expose all functions to window for inline handlers ──
 if(typeof addNote!=="undefined")window.addNote=addNote;
 if(typeof advanceFinder!=="undefined")window.advanceFinder=advanceFinder;
@@ -3466,8 +4141,7 @@ if(typeof bulkDelete!=="undefined")window.bulkDelete=bulkDelete;
 if(typeof clearAllApps!=="undefined")window.clearAllApps=clearAllApps;
 if(typeof closeDetail!=="undefined")window.closeDetail=closeDetail;
 if(typeof closeProfile!=="undefined")window.closeProfile=closeProfile;
-if(typeof decide!=="undefined")window.decide=decide;
-if(typeof delApp!=="undefined")window.delApp=delApp;
+if(typeof decide!=="undefined")if(typeof delApp!=="undefined")window.delApp=delApp;
 if(typeof doCopy!=="undefined")window.doCopy=doCopy;
 if(typeof doVerify!=="undefined")window.doVerify=doVerify;
 if(typeof dupeApp!=="undefined")window.dupeApp=dupeApp;
